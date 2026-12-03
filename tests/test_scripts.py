@@ -53,6 +53,11 @@ class TestMochiScripts(unittest.TestCase):
         data = json.loads(res.stdout)
         self.assertEqual(data["status"], "initialized")
         self.assertTrue(self.config_path.exists())
+        self.assertEqual(
+            list(data["config"]["defaults"]["execution"].keys()),
+            ["common", "orchestrator", "worker", "doc-review", "review", "validation"],
+        )
+        self.assertEqual(data["config"]["defaults"]["execution"]["doc-review"], [])
 
         # init again preserves existing
         res2 = run_script(CONFIG_SCRIPT, ["init"], self.config_path)
@@ -280,6 +285,263 @@ class TestMochiScripts(unittest.TestCase):
         self.assertEqual(res_val.returncode, 0, res_val.stderr)
         self.assertIn("使用 Ego Lite", res_val.stdout)
         self.assertNotIn("运行单测", res_val.stdout)
+
+    def test_doc_review_config_and_legacy_compatibility(self) -> None:
+        # 1. set / get / remove execution.doc-review at both user and project scopes
+        res = run_script(CONFIG_SCRIPT, ["init"], self.config_path)
+        self.assertEqual(res.returncode, 0, res.stderr)
+
+        user_doc_review = ["使用 Pigeon Doc Review Preset"]
+        project_doc_review = ["重点审查跨边界契约与异常兜底"]
+        user_code_review = ["每完成三个阶段进行一次代码 Review"]
+
+        self.assertEqual(
+            run_script(
+                CONFIG_SCRIPT,
+                ["set", "--key", "execution.doc-review", "--value", json.dumps(user_doc_review, ensure_ascii=False)],
+                self.config_path,
+            ).returncode,
+            0,
+        )
+        self.assertEqual(
+            run_script(
+                CONFIG_SCRIPT,
+                ["set", "--key", "execution.review", "--value", json.dumps(user_code_review, ensure_ascii=False)],
+                self.config_path,
+            ).returncode,
+            0,
+        )
+        self.assertEqual(
+            run_script(
+                CONFIG_SCRIPT,
+                [
+                    "set",
+                    "--repo",
+                    str(self.fake_repo),
+                    "--key",
+                    "execution.doc-review",
+                    "--value",
+                    json.dumps(project_doc_review, ensure_ascii=False),
+                ],
+                self.config_path,
+            ).returncode,
+            0,
+        )
+
+        got = json.loads(
+            run_script(
+                CONFIG_SCRIPT, ["get", "--repo", str(self.fake_repo)], self.config_path
+            ).stdout
+        )
+        self.assertEqual(got["defaults"]["execution"]["doc-review"], user_doc_review)
+        self.assertEqual(got["defaults"]["execution"]["review"], user_code_review)
+        self.assertEqual(got["preset"]["execution"]["doc-review"], project_doc_review)
+
+        # remove project-level then user-level execution.doc-review
+        rm_proj = run_script(
+            CONFIG_SCRIPT,
+            ["remove", "--repo", str(self.fake_repo), "--key", "execution.doc-review"],
+            self.config_path,
+        )
+        self.assertEqual(rm_proj.returncode, 0, rm_proj.stderr)
+        rm_user = run_script(
+            CONFIG_SCRIPT,
+            ["remove", "--key", "execution.doc-review"],
+            self.config_path,
+        )
+        self.assertEqual(rm_user.returncode, 0, rm_user.stderr)
+
+        got_after = json.loads(
+            run_script(
+                CONFIG_SCRIPT, ["get", "--repo", str(self.fake_repo)], self.config_path
+            ).stdout
+        )
+        self.assertNotIn("doc-review", got_after["preset"]["execution"])
+        self.assertNotIn("doc-review", got_after["defaults"]["execution"])
+        self.assertEqual(got_after["defaults"]["execution"]["review"], user_code_review)
+
+        # 2. legacy config.json without doc-review key remains readable and usable
+        legacy_cfg = {
+            "defaults": {
+                "context": [],
+                "execution": {
+                    "common": ["LEGACY_COMMON_RULE"],
+                    "orchestrator": ["LEGACY_ORCH_RULE"],
+                    "worker": ["LEGACY_WORKER_RULE"],
+                    "review": ["LEGACY_CODE_REVIEW_RULE"],
+                    "validation": ["LEGACY_VAL_RULE"],
+                },
+            },
+            "presets": {
+                "legacy": {
+                    "repo": str(self.fake_repo),
+                    "base_path": "docs/tasks",
+                    "execution": {
+                        "common": ["LEGACY_PROJ_COMMON"],
+                        "review": ["LEGACY_PROJ_CODE_REVIEW"],
+                    },
+                }
+            },
+        }
+        self.config_path.write_text(
+            json.dumps(legacy_cfg, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+        res_get = run_script(
+            CONFIG_SCRIPT, ["get", "--repo", str(self.fake_repo)], self.config_path
+        )
+        self.assertEqual(res_get.returncode, 0, res_get.stderr)
+
+        res_doc_rev = run_script(
+            INSTRUCTION_SCRIPT,
+            ["--role", "doc-reviewer", "--repo", str(self.fake_repo)],
+            self.config_path,
+        )
+        self.assertEqual(res_doc_rev.returncode, 0, res_doc_rev.stderr)
+        self.assertIn("LEGACY_COMMON_RULE", res_doc_rev.stdout)
+        self.assertIn("LEGACY_PROJ_COMMON", res_doc_rev.stdout)
+        self.assertNotIn("文档 Review 策略", res_doc_rev.stdout)
+        self.assertNotIn("LEGACY_CODE_REVIEW_RULE", res_doc_rev.stdout)
+        self.assertNotIn("LEGACY_PROJ_CODE_REVIEW", res_doc_rev.stdout)
+        self.assertNotIn("LEGACY_ORCH_RULE", res_doc_rev.stdout)
+        self.assertNotIn("LEGACY_WORKER_RULE", res_doc_rev.stdout)
+        self.assertNotIn("LEGACY_VAL_RULE", res_doc_rev.stdout)
+
+        res_code_rev = run_script(
+            INSTRUCTION_SCRIPT,
+            ["--role", "reviewer", "--repo", str(self.fake_repo)],
+            self.config_path,
+        )
+        self.assertEqual(res_code_rev.returncode, 0, res_code_rev.stderr)
+        self.assertIn("LEGACY_CODE_REVIEW_RULE", res_code_rev.stdout)
+        self.assertIn("LEGACY_PROJ_CODE_REVIEW", res_code_rev.stdout)
+
+    def test_get_instruction_doc_reviewer_isolation_and_errors(self) -> None:
+        cfg = {
+            "defaults": {
+                "context": [],
+                "execution": {
+                    "common": ["USER_COMMON_SENTINEL"],
+                    "orchestrator": ["USER_ORCH_SENTINEL"],
+                    "worker": ["USER_WORKER_SENTINEL"],
+                    "doc-review": ["USER_DOC_REVIEW_SENTINEL"],
+                    "review": ["USER_CODE_REVIEW_SENTINEL"],
+                    "validation": ["USER_VALIDATION_SENTINEL"],
+                },
+            },
+            "presets": {
+                "demo": {
+                    "repo": str(self.fake_repo),
+                    "base_path": "docs/tasks",
+                    "context": ["AGENTS.md"],
+                    "execution": {
+                        "common": ["PROJ_COMMON_SENTINEL"],
+                        "orchestrator": ["PROJ_ORCH_SENTINEL"],
+                        "worker": ["PROJ_WORKER_SENTINEL"],
+                        "doc-review": ["PROJ_DOC_REVIEW_SENTINEL"],
+                        "review": ["PROJ_CODE_REVIEW_SENTINEL"],
+                        "validation": ["PROJ_VALIDATION_SENTINEL"],
+                    },
+                }
+            },
+        }
+        self.config_path.parent.mkdir(parents=True, exist_ok=True)
+        self.config_path.write_text(
+            json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+        task_dir = self.fake_repo / "docs" / "tasks" / "20261204-doc-review-test"
+        (task_dir / "docs").mkdir(parents=True)
+        (task_dir / "docs" / "index.md").write_text("# Index\n", encoding="utf-8")
+        (task_dir / "docs" / "technical-design.md").write_text("# Design\n", encoding="utf-8")
+        (task_dir / "design").mkdir(parents=True)
+        (task_dir / "design" / "screen.html").write_text("<html></html>", encoding="utf-8")
+        (task_dir / "assets").mkdir(parents=True)
+        (task_dir / "assets" / "context.md").write_text("# Process Notes\n", encoding="utf-8")
+
+        res_doc = run_script(
+            INSTRUCTION_SCRIPT,
+            [
+                "--role",
+                "doc-reviewer",
+                "--repo",
+                str(self.fake_repo),
+                "--task-dir",
+                str(task_dir),
+            ],
+            self.config_path,
+        )
+        self.assertEqual(res_doc.returncode, 0, res_doc.stderr)
+        out = res_doc.stdout
+
+        # role display name & dual authoritative specs
+        self.assertIn("独立文档审查者（Document Reviewer）", out)
+        self.assertIn(str((REPO_ROOT / "references" / "doc-reviewer.md").resolve()), out)
+        self.assertIn(str((REPO_ROOT / "references" / "documentation.md").resolve()), out)
+
+        # allowed execution instructions only
+        self.assertIn("**通用规则：**", out)
+        self.assertIn("**文档 Review 策略：**", out)
+        self.assertIn("USER_COMMON_SENTINEL", out)
+        self.assertIn("PROJ_COMMON_SENTINEL", out)
+        self.assertIn("USER_DOC_REVIEW_SENTINEL", out)
+        self.assertIn("PROJ_DOC_REVIEW_SENTINEL", out)
+
+        # forbidden execution sections and sentinels must not leak
+        for forbidden in [
+            "**编排者要求：**",
+            "**Worker 要求：**",
+            "**Review 策略：**",
+            "**运行走查要求：**",
+            "USER_ORCH_SENTINEL",
+            "PROJ_ORCH_SENTINEL",
+            "USER_WORKER_SENTINEL",
+            "PROJ_WORKER_SENTINEL",
+            "USER_CODE_REVIEW_SENTINEL",
+            "PROJ_CODE_REVIEW_SENTINEL",
+            "USER_VALIDATION_SENTINEL",
+            "PROJ_VALIDATION_SENTINEL",
+        ]:
+            self.assertNotIn(forbidden, out)
+
+        # task materials include docs/index.md, docs/, design/ and exclude assets/context.md
+        self.assertIn(str((task_dir / "docs" / "index.md").resolve()), out)
+        self.assertIn(f"{(task_dir / 'docs').resolve()}/", out)
+        self.assertIn(f"{(task_dir / 'design').resolve()}/", out)
+        self.assertNotIn(str((task_dir / "assets").resolve()), out)
+        self.assertNotIn("context.md", out)
+
+        # code reviewer and other execution roles must never leak doc-review config
+        for other_role in ["reviewer", "orchestrator", "worker", "validation"]:
+            res_other = run_script(
+                INSTRUCTION_SCRIPT,
+                [
+                    "--role",
+                    other_role,
+                    "--repo",
+                    str(self.fake_repo),
+                    "--task-dir",
+                    str(task_dir),
+                ],
+                self.config_path,
+            )
+            self.assertEqual(res_other.returncode, 0, res_other.stderr)
+            self.assertNotIn("USER_DOC_REVIEW_SENTINEL", res_other.stdout)
+            self.assertNotIn("PROJ_DOC_REVIEW_SENTINEL", res_other.stdout)
+            self.assertNotIn("**文档 Review 策略：**", res_other.stdout)
+            self.assertNotIn("doc-reviewer.md", res_other.stdout)
+            self.assertNotIn("documentation.md", res_other.stdout)
+            if other_role == "reviewer":
+                self.assertIn("USER_CODE_REVIEW_SENTINEL", res_other.stdout)
+                self.assertIn("PROJ_CODE_REVIEW_SENTINEL", res_other.stdout)
+
+        # unsupported role fails with non-zero exit code
+        res_bad_role = run_script(
+            INSTRUCTION_SCRIPT,
+            ["--role", "invalid-role", "--repo", str(self.fake_repo)],
+            self.config_path,
+        )
+        self.assertNotEqual(res_bad_role.returncode, 0)
 
 
 if __name__ == "__main__":

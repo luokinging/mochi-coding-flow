@@ -25,13 +25,21 @@ from config import (  # noqa: E402
 ROLE_REFERENCE_MAP = {
     "orchestrator": "orchestrator.md",
     "worker": "worker.md",
+    "doc-reviewer": "doc-reviewer.md",
     "reviewer": "reviewer.md",
     "validation": "validation.md",
+}
+
+ROLE_SUPPLEMENTAL_REFERENCES: dict[str, list[tuple[str, str]]] = {
+    "doc-reviewer": [
+        ("documentation.md", "实施级设计文档权威标准"),
+    ],
 }
 
 ROLE_DISPLAY_MAP = {
     "orchestrator": "编排者（Orchestrator）",
     "worker": "Worker",
+    "doc-reviewer": "独立文档审查者（Document Reviewer）",
     "reviewer": "独立审查者（Reviewer）",
     "validation": "运行走查者（Validation）",
 }
@@ -39,6 +47,7 @@ ROLE_DISPLAY_MAP = {
 ROLE_EXECUTION_FIELDS = {
     "orchestrator": ["common", "orchestrator", "review", "validation"],
     "worker": ["common", "worker", "review"],
+    "doc-reviewer": ["common", "doc-review"],
     "reviewer": ["common", "review"],
     "validation": ["common", "validation"],
 }
@@ -47,6 +56,7 @@ EXECUTION_SECTION_LABELS = {
     "common": "通用规则",
     "orchestrator": "编排者要求",
     "worker": "Worker 要求",
+    "doc-review": "文档 Review 策略",
     "review": "Review 策略",
     "validation": "运行走查要求",
 }
@@ -104,19 +114,22 @@ def assemble_instruction(
     sections: list[str] = []
 
     # 1. 角色与通用规范
-    sections.append(
-        "\n".join(
-            [
-                "### 角色与通用规范",
-                "",
-                f"你是本次开发任务中的 {role_title}。",
-                "",
-                "开始执行前，必须读取并遵循：",
-                "",
-                f"`{ref_file}`",
-            ]
-        )
-    )
+    role_lines = [
+        "### 角色与通用规范",
+        "",
+        f"你是本次开发任务中的 {role_title}。",
+        "",
+        "开始执行前，必须读取并遵循：",
+        "",
+        f"`{ref_file}`",
+    ]
+    extra_refs = ROLE_SUPPLEMENTAL_REFERENCES.get(role, [])
+    if extra_refs:
+        role_lines.extend(["", "同时读取并对照以下权威规范：", ""])
+        for ref_name, label in extra_refs:
+            extra_ref_file = (REFERENCES_DIR / ref_name).resolve()
+            role_lines.append(f"- `{extra_ref_file}`（{label}）")
+    sections.append("\n".join(role_lines))
 
     # 2. 项目信息
     proj_lines = [
