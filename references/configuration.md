@@ -43,6 +43,9 @@ Mochi Coding Flow 提供通用的软件开发工作方法，通过用户级配�
       "worker": [
         "编写并运行相关单元测试"
       ],
+      "doc-review": [
+        "使用 Pigeon Skill 的 Doc Review Preset 进行开发前文档审查"
+      ],
       "review": [
         "使用 Pigeon Skill 的 Review Preset",
         "Reviewer 使用 Astra Medium",
@@ -73,6 +76,7 @@ Mochi Coding Flow 提供通用的软件开发工作方法，通过用户级配�
           "所有 Worktree 的运行端口不得冲突"
         ],
         "worker": [],
+        "doc-review": [],
         "review": [],
         "validation": [
           "先走查后端，再走查前端",
@@ -105,23 +109,30 @@ Mochi Coding Flow 提供通用的软件开发工作方法，通过用户级配�
 
 ### 4.3 执行补充指令
 
-`execution` 包含以下五类自然语言配置：
+`execution` 包含以下六类自然语言配置：
 
 | 字段 | 职责 |
 |---|---|
 | common | 所有相关执行角色共同遵循的补充规则 |
 | orchestrator | 编排者职责、Agent 调度、Worktree 及环境管理等补充要求 |
 | worker | Worker 开发、测试及任务交付等补充要求 |
-| review | Review 策略、触发时机、次数、工具、模型及审查要求 |
+| doc-review | 开发前设计文档审查的独立审查方法（工具、Preset、模型）、审查侧重点、修复要求或显式禁用/复审策略 |
+| review | 开发阶段代码 Review 策略、触发时机、次数、工具、模型及审查要求 |
 | validation | 最终运行走查的工具、执行方式及验证要求 |
 
 每个字段使用字符串数组保存自然语言指令。
 
-用户可以自由描述执行策略、条件和要求。Skill 不对具体模型、Provider、Subagent 工具、Reviewer 工具、Review 策略、静态检查工具或浏览器工具定义专门的结构化配置字段。
+用户可以自由描述执行策略、条件和要求。Skill 不对具体模型、Provider、Subagent 工具、文档审查工具、Reviewer 工具、Review 策略、静态检查工具或浏览器工具定义专门的结构化配置字段。
 
-例如，Review 可以按照任务数量、阶段数量、修改性质或风险条件触发，由 Orchestrator 根据自然语言配置和实际执行进度进行判断。
+例如，代码 Review 可以按照任务数量、阶段数量、修改性质或风险条件触发，由 Orchestrator 根据自然语言配置和实际执行进度进行判断。
 
-未配置外部验证工具时，不主动使用对应工具。
+**`doc-review` 与 `review` 的解耦及兼容规则：**
+
+- **完全解耦、互不隐式借用**：`doc-review` 仅作用于开发前设计文档审查，`review` 仅作用于开发阶段代码审查。两类配置彼此独立，避免代码审查的 Task/Stage 触发频率与修复调度规则干扰开发前文档审查。
+- **启用条件与默认轮次**：合并用户级 `doc-review`、项目级 `doc-review` 及当次任务一次性指令后，仅当存在可用的独立文档审查方法且未被显式禁用时，才自动启动独立文档审查，默认最多执行一轮“独立审查 → 核实 → 修复”闭环；除非配置或当次任务明确要求复审，否则修完本轮即结束。当 `doc-review` 为空、缺失或未指定独立文档审查方法时，不主动启动外部审查工具，也不隐式借用代码审查配置，仅由设计方完成本地结构化文档自检。
+- **存量配置向后兼容**：老配置文件中缺少 `doc-review` 键时等价于空数组 `[]`，配置读写与指令组装均正常兼容，不强行迁移，也不改变既有代码审查行为。
+
+未配置外部验证或审查工具时，不主动使用对应工具。
 
 ## 5. 配置初始化
 
@@ -217,7 +228,15 @@ python scripts/config.py set \
   --value '"docs/tasks"'
 ```
 
-设置用户级 Review 配置：
+设置用户级开发前文档 Review 配置：
+
+```bash
+python scripts/config.py set \
+  --key execution.doc-review \
+  --value '["使用 Pigeon Skill 的 Doc Review Preset 进行开发前文档审查"]'
+```
+
+设置用户级代码 Review 配置：
 
 ```bash
 python scripts/config.py set \
@@ -247,7 +266,7 @@ python scripts/config.py list
 
 ```bash
 python scripts/config.py remove \
-  --key execution.review
+  --key execution.doc-review
 ```
 
 删除指定项目中的配置字段：
@@ -275,10 +294,12 @@ Agent 需要准确理解用户希望调整的配置层级及具体内容。
 
 例如：
 
-- “以后默认使用 Pigeon 做 Review”：更新用户级配置。
-- “这个项目每两个阶段 Review 一次”：更新项目级配置。
+- “以后默认使用 Pigeon 做 Review”：更新用户级 `execution.review` 配置。
+- “以后开发前默认用 Pigeon 的 Doc Review Preset 审查设计文档”：更新用户级 `execution.doc-review` 配置。
+- “这个项目不做独立文档 Review”：更新项目级 `execution.doc-review` 配置，明确禁用独立文档审查。
+- “这个项目每两个阶段 Review 一次”：更新项目级 `execution.review` 配置。
 - “这个项目的任务文档放在 docs/tasks”：更新项目级 `base_path`。
-- “这次不用 Reviewer”：仅作为当前任务的临时要求，不修改持久化配置。
+- “这次不用 Reviewer”或“这次设计文档修完后再复审一轮”：仅作为当前任务的临时要求，不修改持久化配置。
 
 修改已有自然语言配置前，应读取当前内容，理解用户希望追加、修改还是替换原有指令，再通过脚本保存最终值。
 
@@ -288,7 +309,7 @@ Agent 需要准确理解用户希望调整的配置层级及具体内容。
 
 Agent 根据当前任务所处阶段及执行角色加载相关配置。
 
-开发执行阶段通过 `get_instruction` 获取组装后的角色指令，具体调用方式和组装规则遵循 `instruction.md`。
+开发前独立文档审查与开发执行阶段均通过 `get_instruction` 获取组装后的角色指令，具体调用方式和组装规则遵循 `instruction.md`。
 
 Agent 应结合 Skill 通用规范、用户级配置、项目级配置和当前任务要求，确定实际执行行为。
 

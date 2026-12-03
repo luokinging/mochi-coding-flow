@@ -18,6 +18,7 @@ DEFAULT_EXECUTION = {
     "common": [],
     "orchestrator": [],
     "worker": [],
+    "doc-review": [],
     "review": [],
     "validation": [],
 }

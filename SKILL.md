@@ -55,6 +55,7 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 - 继续已有任务。
 - 讨论需求与产品设计。
 - 讨论系统逻辑与技术设计。
+- 对当前任务的设计文档执行 Review-Fix。
 - 开始开发及任务编排。
 - 修复问题或调整已有功能。
 - 开始或继续人工 QA。
@@ -107,7 +108,7 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 Standard Flow 包含以下主要阶段：
 
 1. 需求与产品设计。
-2. 系统逻辑与技术设计。
+2. 系统逻辑与技术设计（沉淀实施级设计文档，并在进入开发前按配置执行文档 Review-Fix）。
 3. 开发执行与质量保障。
 4. 人工 QA 与最终交付。
 
@@ -160,7 +161,8 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | Reference | 用途 |
 |---|---|
 | `references/requirement-design.md` | 意图对齐、业务交互讨论及产品设计稿 |
-| `references/technical-design.md` | L1–L4 协作等级、技术设计及认知补偿 |
+| `references/technical-design.md` | L1–L4 协作等级、技术设计、文档 Review-Fix 及认知补偿 |
+| `references/doc-reviewer.md` | 开发前独立文档审查规范 |
 | `references/orchestrator.md` | Task 与 Stage 划分、拓扑编排、Worker 调度、环境管理及代码集成 |
 | `references/worker.md` | 独立开发任务的实施与交付 |
 | `references/reviewer.md` | 独立代码审查 |
@@ -171,7 +173,7 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 
 | Reference | 用途 |
 |---|---|
-| `references/documentation.md` | 文档编写、PR 描述规范、意图沉淀及持续维护 |
+| `references/documentation.md` | 实施级设计文档规范、PR 描述规范、意图沉淀及文档维护 |
 | `references/visualization.md` | ASCII、HTML 及其他认知辅助方式 |
 | `references/configuration.md` | 配置存储、初始化、管理及组合 |
 | `references/workspace.md` | 任务空间、资产管理及上下文恢复 |

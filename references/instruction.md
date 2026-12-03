@@ -2,7 +2,7 @@
 
 ## 1. 目标与职责
 
-`get_instruction` 为开发执行过程中的不同角色提供统一的基础提示词组装能力。
+`get_instruction` 为开发前独立文档审查及开发执行过程中的不同角色提供统一的基础提示词组装能力。
 
 根据当前执行角色、主 Repo 路径、任务目录及额外资料路径，组合以下信息：
 
@@ -43,10 +43,11 @@ python scripts/get_instruction.py \
 
 - `orchestrator`
 - `worker`
+- `doc-reviewer`
 - `reviewer`
 - `validation`
 
-Standard Flow 应传入当前任务目录。
+Standard Flow 及 `doc-reviewer` 应传入当前任务目录。
 
 Lightweight Flow 在尚未创建任务目录时，可以省略 `--task-dir`，由调用者补充原始需求、Issue 或其他相关资料。
 
@@ -56,16 +57,17 @@ Lightweight Flow 在尚未创建任务目录时，可以省略 `--task-dir`，�
 
 ### 3.1 通用规范
 
-每个角色对应一份 Skill Reference：
+每个角色对应一份主规范 Reference，部分角色会同时注入配套的权威标准 Reference：
 
 | 角色 | Reference |
 |---|---|
 | orchestrator | `references/orchestrator.md` |
 | worker | `references/worker.md` |
+| doc-reviewer | `references/doc-reviewer.md`（主规范）、`references/documentation.md`（实施级设计文档权威标准） |
 | reviewer | `references/reviewer.md` |
 | validation | `references/validation.md` |
 
-生成的提示词必须包含对应 Reference 的绝对路径，并明确要求 Agent 在执行前读取和遵循该文档。
+生成的提示词必须包含对应 Reference 的绝对路径，并明确要求 Agent 在执行前读取和遵循该文档；其中 `doc-reviewer` 同时注入 `references/doc-reviewer.md` 与 `references/documentation.md` 的绝对路径，确保外部独立文档审查者在任意工作目录下均无需猜测路径即可直接读取两份权威规范。
 
 Reference 正文不直接展开到提示词中。
 
@@ -73,15 +75,18 @@ Reference 正文不直接展开到提示词中。
 
 根据角色选择相关执行配置：
 
-| 配置字段 | Orchestrator | Worker | Reviewer | Validation |
-|---|---|---|---|---|
-| common | ✓ | ✓ | ✓ | ✓ |
-| orchestrator | ✓ | | | |
-| worker | | ✓ | | |
-| review | ✓ | ✓ | ✓ | |
-| validation | ✓ | | | ✓ |
+| 配置字段 | Orchestrator | Worker | Doc Reviewer | Reviewer | Validation |
+|---|---|---|---|---|---|
+| common | ✓ | ✓ | ✓ | ✓ | ✓ |
+| orchestrator | ✓ | | | | |
+| worker | | ✓ | | | |
+| doc-review | | | ✓ | | |
+| review | ✓ | ✓ | | ✓ | |
+| validation | ✓ | | | | ✓ |
 
-Orchestrator 和 Worker 获取 `review` 配置，是为了理解各自是否承担 Review 职责及对应的执行策略。
+`doc-reviewer` 仅加载 `common` 与 `doc-review`，严禁注入 `review`、`orchestrator`、`worker` 或 `validation`，确保开发前文档审查配置与开发阶段代码审查配置完全隔离；同样地，`reviewer` 及其他开发执行角色不会加载 `doc-review`。
+
+Orchestrator 和 Worker 获取 `review` 配置，是为了理解各自是否承担代码 Review 职责及对应的执行策略。
 
 是否发起 Review、何时发起、执行次数及使用何种工具，均由自然语言配置决定。
 
@@ -106,17 +111,19 @@ Orchestrator 获取 `validation` 配置，是为了了解最终运行走查的�
 
 对于以下内容，只提供路径及明确的阅读指引：
 
-- 当前角色对应的 Skill Reference。
+- 当前角色对应的 Skill Reference（`doc-reviewer` 同时包含 `references/doc-reviewer.md` 与 `references/documentation.md`）。
 - 用户级和项目级 `context` 配置指向的文件或目录。
 - 当前任务目录中的 `docs/index.md`。
 - 当前任务的 `docs/` 和 `design/`。
 - 通过 `--references` 提供的额外资料。
 
+自动扫描任务目录时，明确不注入当前任务目录中的 `assets/` 及 `assets/context.md`。对于 `doc-reviewer` 角色且传入 `--task-dir` 时，脚本会在资料组装入口对解析后等于或位于当前任务 `assets/` 目录下的路径执行统一过滤——即使配置中的 `context`（用户级或项目级）或显式传入的 `--references` 中包含当前任务的 `assets/` 路径（无论该路径当前是否存在），脚本也会在组装时统一忽略、不生成阅读指令也不在缺失路径列表中透出，从机制上守住独立文档审查的上下文隔离；其余角色不受此过滤影响。
+
 将相关路径解析为绝对路径，保证不同 Worktree 中的 Agent 能够直接定位资料。
 
 对于尚未创建的可选任务目录或文件，不生成对应的阅读指令。
 
-调用者明确提供但实际不存在的资料路径，应报告其不可用情况，避免静默遗漏重要资料。
+调用者明确提供但实际不存在的资料路径（不包括 `doc-reviewer` 按上述隔离规则过滤掉的当前任务 `assets/` 路径），应报告其不可用情况，避免静默遗漏重要资料。
 
 不读取、展开、总结或改写这些文档的正文。
 
@@ -245,9 +252,21 @@ Orchestrator 启动 Worker 前，获取 `worker` 基础指令，并追加：
 
 编排者提供任务指导，但不应通过重新总结原始需求来替代原始文档。
 
-### 6.3 Reviewer
+### 6.3 Doc Reviewer
 
-需要发起独立 Review 时，由发起者获取 `reviewer` 基础指令，并追加：
+开发前需要发起独立文档审查时，由设计方调用 `get_instruction`（`--role doc-reviewer --repo <主Repo> --task-dir <任务目录>`）获取基础指令，并追加：
+
+- 本次待审查的设计文档清单及对应关注范围。
+- 只读核查现有代码库的边界及主 Repo / 工作目录说明（文档审查者只审不改）。
+- 本次审查的特殊要求或当次任务一次性指令。
+
+保持独立文档审查者的视角客观独立，严禁附带此前多轮设计讨论流水账、`assets/context.md` 过程笔记或设计者自我辩护。
+
+按照 `doc-review` 配置指定的工具和方式启动独立文档审查者；默认最多执行一轮，除非配置或当次任务明确要求复审。
+
+### 6.4 Reviewer
+
+需要发起独立代码 Review 时，由发起者获取 `reviewer` 基础指令，并追加：
 
 - 本次 Review 的目标。
 - 需要审查的 Task、Stage 或其他变更范围。
@@ -259,7 +278,7 @@ Orchestrator 启动 Worker 前，获取 `worker` 基础指令，并追加：
 
 按照 Review 配置指定的工具和方式启动 Reviewer。
 
-### 6.4 Validation
+### 6.5 Validation
 
 进行最终运行走查时，获取 `validation` 指令，并根据实际情况补充：
 

@@ -35,13 +35,13 @@ Everything in Mochi Coding Flow rests on three pillars, supported by a deliberat
 Code tells you *what* the system does today, not *why* it was built that way. Mochi Coding Flow saves requirements, design decisions, important trade-offs, and post-implementation knowledge as living project assets inside each task workspace. Documents are written as cohesive, readable prose focused on final consensus and real rationale—never raw chat transcripts or bullet-point fragments.
 
 ### 2. Quality Assurance
-Confidence should come from verification, not from an agent saying "looks good." The workflow combines project conventions, static checks, automated tests, independent code review, and actual runtime walkthroughs. When tasks grow large, an Orchestrator breaks work into coherent Stages and Tasks so individual Workers stay focused and errors do not silently compound across the codebase.
+Confidence should come from real verification, not from an agent saying "looks good." Quality checks begin before a single line of code is written: saved technical design docs must meet an implementation-ready standard, and when an independent review method is configured under `execution.doc-review`, an independent `doc-reviewer` automatically runs up to one pre-development review-fix pass by default before coding starts (falling back to a structured self-check when unconfigured) to catch missing details, internal contradictions, and stale codebase assumptions early. During implementation, the workflow combines project conventions, static checks, automated tests, independent code review, and **live runtime walkthroughs**. When tasks grow large, an Orchestrator breaks work into coherent Stages and Tasks so individual Workers stay focused and errors do not silently compound across the codebase.
 
 ### 3. Cognitive Maintenance
 This is the core idea that shapes the entire workflow: **as AI takes on more design and coding, AI must also take on more responsibility for building and maintaining the human's mental model.** Instead of dumping diffs on you, the agent teaches progressively, explains the reasoning behind recommendations, uses visuals and interactive prototypes where helpful, and actively highlights important mechanics it designed autonomously.
 
 ### Natural-Language Configuration + Minimal Scripts
-Instead of inventing a proprietary YAML workflow DSL or locking you into a specific coding harness, model, or review tool, Mochi Coding Flow uses **plain natural language** in `~/.mochi-coding-flow/config.json` (split into global `defaults` and per-repository `presets`). You simply state rules like *"use independent worktrees"* or *"run a review every three stages"*, and the agent interprets and applies them. The included Python scripts handle only deterministic tasks: reading/writing config, creating task workspaces, and assembling role instructions.
+Instead of inventing a proprietary YAML workflow DSL or locking you into a specific coding harness, model, or review tool, Mochi Coding Flow uses **plain natural language** in `~/.mochi-coding-flow/config.json` (split into global `defaults` and per-repository `presets`). You simply state rules like *"use independent worktrees"*, specify a pre-development doc review method under `execution.doc-review`, or define code review cadence under `execution.review` (such as *"run a code review every three stages"*—doc review and code review configs are completely decoupled and never implicitly borrow from each other). The included Python scripts handle only deterministic tasks: reading/writing config, creating task workspaces, and assembling role instructions.
 
 ---
 
@@ -54,7 +54,7 @@ Instead of inventing a proprietary YAML workflow DSL or locking you into a speci
 | **Primary Focus** | Spec-driven feature scaffolding | Living system specs via delta changes | End-to-end human-AI engineering workflow & cognitive maintenance |
 | **Workflow Model** | Fixed linear pipeline (`Constitution → Specify → Plan → Tasks → Implement`) | Configurable YAML artifact DAG (`Propose → Apply → Sync → Archive`) | Dual-track: **Standard Flow** (features/refactors) & **Lightweight Flow** (fixes/enhancements) |
 | **Human Involvement** | Reviews and approves spec & plan gates | Reviews proposals and syncs delta specs | **Adjustable L1–L4 collaboration depth** with active cognitive compensation |
-| **Execution & Verification** | Focused on spec-to-task generation; execution left mostly to the harness | Focused on change tracking and spec alignment | Built-in **Stage/Task orchestration**, isolated worktrees, independent review, **live runtime validation**, and **guided human QA** |
+| **Execution & Verification** | Focused on spec-to-task generation; execution left mostly to the harness | Focused on change tracking and spec alignment | Built-in **implementation-ready design docs & pre-dev doc review-fix**, **Stage/Task orchestration**, isolated worktrees, independent code review, **live runtime validation**, and **guided human QA** |
 | **Configuration Style** | CLI templates & structured project files | YAML schemas & delta spec directories | **Natural-language rules** (user defaults + per-repo presets) + minimal helper scripts |
 | **Best Fit** | Greenfield projects wanting strict, uniform spec gates | Brownfield repos maintaining a single living spec manual | Teams & solo builders who want high AI leverage *without* losing architectural understanding or engineering rigor |
 
@@ -71,10 +71,10 @@ Mochi Coding Flow adapts its ceremony to the weight of the task through two flow
 
 | Task Type | Default Flow | How It Works |
 |---|---|---|
-| **Feature** (new capabilities) | **Standard Flow** (Default: L2) | Full cycle: intent alignment → product prototype → L1–L4 technical design → orchestrated build & validation → guided human QA. |
+| **Feature** (new capabilities) | **Standard Flow** (Default: L2) | Full cycle: intent alignment → product prototype → L1–L4 technical design & pre-dev doc review-fix → orchestrated build & validation → guided human QA. |
 | **Refactoring** (structural changes) | **Standard Flow** (Default: L3) | Skips unnecessary UI prototypes; focuses deeply on existing behavior, target architecture, safe migration, and verification. |
 | **Bug Fix** | **Lightweight Flow** | If intent is clear, skips upfront ceremony—reproduces, diagnoses, fixes, verifies at runtime, and explains the root cause back to you. |
-| **Enhancement / Minor Change** | **Lightweight Flow** | Autonomous analysis, implementation, and checks. Only creates formal task docs if the change touches L3+ system design. |
+| **Enhancement / Minor Change** | **Lightweight Flow** | Autonomous analysis, implementation, and checks. Only creates implementation-ready task docs if the change touches L3+ system design (with configured doc review-fix when designing before coding). |
 
 **When you don't need it:** For one-off throwaway scripts, quick throwaway experiments, or trivial edits you can inspect in ten seconds, a direct chat prompt is faster and completely fine.
 
@@ -105,6 +105,22 @@ Every level follows the same calm rhythm: the AI proposes an outline, then walks
 
 **Levels are fluid, not locked.** You can run a feature at **L2** overall, temporarily zoom into **L4** for one tricky payment state machine, and drop back to **L2** for the rest.
 
+### Decoupling Collaboration Depth from Design Doc Granularity
+
+**L1–L4 controls discussion depth and decision ownership—never the completeness of the saved technical design doc.** Even if you collaborate at L1 or L2 to keep conversation lightweight, the technical design doc written to the task workspace must still meet a uniform **implementation-ready design standard**, rather than degrading into meeting notes or a high-level overview:
+
+```text
+[1] Requirements & Product  ── Business goals, user flows, interactions, and rules
+[2] Domain & Architecture   ── Domain models, module boundaries, responsibilities, and dependencies
+[3] Contracts & Specs       ── Data schemas, API/event contracts, and state machines
+[4] Engineering Mechanics   ── Tech choices, concurrency, transactions, idempotency, and fallbacks
+══════════════════════════════ Core body of an implementation-ready design doc (Layers 1–4) ═══
+[5] Codebase Mapping        ── Lightly touched as needed for existing modules & public entry points
+[6] Source Implementation   ── Strictly out of bounds (code details belong to coding & implementation.md)
+```
+
+When the AI autonomously completes Layers 3 and 4 at lower collaboration levels, it separates the output into two channels: in chat, it distills only the core mechanics worth syncing for your mental model; in the saved doc, it specifies the full design layer—matching Layer 4 engineering depth without textbook framework tutorials, lightly touching Layer 5 integration boundaries when modifying existing systems so implementers do not bypass authoritative entry points, and never drifting into Layer 6 source details. The litmus test is straightforward: **if omitting a detail would cause two senior engineers implementing independently to build incompatible behaviors, schemas, or interfaces, it must be written clearly in the design doc.**
+
 ---
 
 ## Example: Standard Flow in Action
@@ -123,8 +139,9 @@ You start with a rough prompt: *"Let's add team invitations so workspace admins 
 The agent announces it will use **L2** and shares a short design outline: *Domain Model → Permission Boundaries → Invitation Lifecycle → Delivery & Security Approach*.
 
 - **Joint Decisions (L2)**: You and the agent agree on the core entities (`Membership`, `Invitation`), the permission matrix across roles, and the invitation states (`Pending → Accepted / Expired / Revoked`).
-- **Autonomous Design + Cognitive Compensation**: The agent autonomously designs the database tables, signed single-use token format, API endpoints, and email retry queue. Because token security and race conditions (two admins revoking/accepting simultaneously) have high cognitive value, the agent proactively explains those mechanisms clearly—using a simple diagram rather than dumping code.
-- **Hand-off Gate**: The agent saves the complete technical design (including *why* signed hashed tokens were chosen over raw IDs) and waits for your go-ahead to build.
+- **Autonomous Design + Cognitive Compensation**: The agent autonomously designs the database tables and indexes, signed single-use token format, API contracts, concurrency handling, and email retry queue. Because token security and race conditions (an admin revoking while an invitee accepts simultaneously) have high cognitive value, the agent proactively explains those mechanisms clearly—using a simple diagram rather than dumping code.
+- **Implementation-Ready Doc & Pre-Dev Doc Review-Fix**: Next, the agent writes an implementation-ready technical design doc covering Layers 1–4 (plus existing permission entry-point boundaries as needed, along with real rationale such as *why* signed hashed tokens were chosen over raw IDs) into `<task-dir>/docs/`. If `execution.doc-review` is configured with an independent review method, it automatically invokes an independent `doc-reviewer` to inspect the doc against the requirements, prototype, and live codebase for up to one review-fix pass by default (fixing autonomous design gaps or factual mismatches directly, while pausing for your decision on anything affecting confirmed requirements or core architecture). When `execution.doc-review` is unconfigured, it skips external tools and runs a structured local self-check instead.
+- **Hand-off Gate**: The agent presents the final overall design alongside a concise doc review/self-check summary, then waits for your explicit go-ahead to start building.
 
 ### Phase 3: Orchestrated Execution & Quality Assurance
 Once you say *"Start building"*, the agent switches into **Orchestrator** mode:
@@ -157,11 +174,12 @@ User configuration lives outside the skill directory at `~/.mochi-coding-flow/co
 python3 scripts/config.py init
 ```
 
-On your first task in a repository, the agent will ask where you want to store task assets (e.g., `docs/tasks`) and save a project preset automatically. You can also configure execution preferences in plain language at any time—for example: *"In this project, use independent worktrees and run an independent review after every stage."*
+On your first task in a repository, the agent will ask where you want to store task assets (e.g., `docs/tasks`) and save a project preset automatically. You can also configure execution preferences in plain language at any time—for example: *"In this project, use independent worktrees, run an independent doc review before coding, and run an independent code review after every stage."*
 
 ### 3. Start a Task Naturally
 Just talk to your agent in natural language:
 - *"Use Mochi Coding Flow to build [feature description]."*
+- *"Run a doc review-fix pass on the current task's design docs."*
 - *"Start a Lightweight Flow to fix [bug description]."*
 - *"Continue our previous Mochi task."*
 
@@ -178,15 +196,16 @@ mochi-coding-flow/
 │   ├── standard-flow.md       # End-to-end workflow for features and refactors
 │   ├── lightweight-flow.md    # Streamlined flow for bug fixes and small enhancements
 │   ├── requirement-design.md  # Intent alignment, interaction design, and prototypes
-│   ├── technical-design.md    # L1–L4 collaboration levels and cognitive compensation
+│   ├── technical-design.md    # L1–L4 collaboration levels, cognitive compensation, and doc review-fix
+│   ├── doc-reviewer.md        # Pre-development independent document review guidelines (doc-reviewer)
 │   ├── orchestrator.md        # Stage/Task topology, worktrees, and integration
 │   ├── worker.md              # Independent task execution guidelines
-│   ├── reviewer.md            # Independent code review guidelines
+│   ├── reviewer.md            # Implementation-phase independent code review guidelines (reviewer)
 │   ├── validation.md          # Live runtime walkthrough standards
 │   ├── qa.md                  # Guided human QA and delivery
-│   ├── documentation.md       # Human-readable knowledge preservation rules
+│   ├── documentation.md       # Implementation-ready design docs, implementation.md, PR & maintenance rules
 │   ├── visualization.md       # Visual aids and prototype asset management
-│   ├── configuration.md       # Natural-language user & project configuration spec
+│   ├── configuration.md       # Natural-language user & project config spec (incl. execution.doc-review)
 │   ├── workspace.md           # Task workspace layout and context handoff spec
 │   └── instruction.md         # Role instruction assembly spec
 ├── scripts/
