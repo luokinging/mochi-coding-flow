@@ -62,6 +62,13 @@ EXECUTION_SECTION_LABELS = {
 }
 
 
+def _is_isolated_task_asset_path(path: Path, isolated_assets_dir: Path | None) -> bool:
+    """Return True if path resolves to or inside the isolated task assets directory."""
+    if isolated_assets_dir is None:
+        return False
+    return path.resolve().is_relative_to(isolated_assets_dir)
+
+
 def _resolve_context_paths(items: Any, base_dir: Path | None) -> list[str]:
     """Resolve configured context paths to absolute paths without reading contents."""
     if not isinstance(items, list):
@@ -161,10 +168,20 @@ def assemble_instruction(
     )
     sections.append("\n".join(proj_lines))
 
+    isolated_assets_dir: Path | None = (
+        (resolved_task_dir / "assets").resolve()
+        if role == "doc-reviewer" and resolved_task_dir is not None
+        else None
+    )
+
     # 3. 项目上下文
     default_ctx = _resolve_context_paths(defaults.get("context"), None)
     preset_ctx = _resolve_context_paths(preset.get("context"), repo_path)
-    all_ctx = list(dict.fromkeys([*default_ctx, *preset_ctx]))
+    all_ctx = [
+        p
+        for p in dict.fromkeys([*default_ctx, *preset_ctx])
+        if not _is_isolated_task_asset_path(Path(p), isolated_assets_dir)
+    ]
     if all_ctx:
         ctx_lines = ["### 项目上下文", "", "读取以下资料，了解项目规范及相关背景：", ""]
         for p in all_ctx:
@@ -187,6 +204,8 @@ def assemble_instruction(
     extra_materials: list[str] = []
     for raw_ref in references or []:
         p = Path(raw_ref).expanduser().resolve()
+        if _is_isolated_task_asset_path(p, isolated_assets_dir):
+            continue
         if p.exists():
             extra_materials.append(str(p))
         else:

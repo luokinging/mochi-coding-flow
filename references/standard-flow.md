@@ -54,7 +54,7 @@ Standard Flow 适用于新功能开发、复杂功能变更及代码重构。
 
 设计文档落盘后、向用户呈现最终整体方案收口前，遵循 `technical-design.md` 执行开发前文档 Review-Fix 闭环：
 
-- 检查合并后的 `execution.doc-review` 配置及当次任务一次性要求；若已配置可用的独立文档审查方法且未显式禁用，调用 `get_instruction`（`--role doc-reviewer`，遵循 `instruction.md`）按 `doc-reviewer.md` 发起最多 1 轮独立文档审查（未配置或显式禁用时仅完成本地结构化自检；外部工具不可用时按故障兜底规则执行自检并如实汇报）。
+- 检查合并后的 `execution.doc-review` 配置及当次任务一次性要求；若已配置可用的独立文档审查方法且未显式禁用，调用 `get_instruction`（`--role doc-reviewer`，遵循 `instruction.md`）按 `doc-reviewer.md` 发起独立文档审查（默认最多 1 轮，具体轮次与显式复审例外遵循 `technical-design.md`；未配置或显式禁用时仅完成本地结构化自检；外部工具不可用时按故障兜底规则执行自检并如实汇报）。
 - 对审查意见逐项核实，属于 AI 自主范围的直接修订并同步更新受影响文档，触及已确认需求或用户决策边界的暂停交由用户拍板后再修订。
 
 阶段产出：

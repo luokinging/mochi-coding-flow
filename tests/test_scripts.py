@@ -543,6 +543,149 @@ class TestMochiScripts(unittest.TestCase):
         )
         self.assertNotEqual(res_bad_role.returncode, 0)
 
+    def test_doc_reviewer_filters_task_assets_from_context_and_references(self) -> None:
+        task_dir = self.fake_repo / "docs" / "tasks" / "20261204-assets-isolation"
+        (task_dir / "docs").mkdir(parents=True)
+        (task_dir / "docs" / "index.md").write_text("# Index\n", encoding="utf-8")
+        (task_dir / "assets" / "nested").mkdir(parents=True)
+        (task_dir / "assets" / "context.md").write_text("# Process Notes\n", encoding="utf-8")
+        (task_dir / "assets" / "nested" / "notes.md").write_text("# Notes\n", encoding="utf-8")
+        (task_dir / "assets-extra").mkdir(parents=True)
+        (task_dir / "assets-extra" / "note.md").write_text("# Sibling Note\n", encoding="utf-8")
+
+        user_ctx_file = self.tmp_path / "user-guide.md"
+        user_ctx_file.write_text("# User Guide\n", encoding="utf-8")
+        missing_asset_file = task_dir / "assets" / "nonexistent-context.md"
+        missing_outside_file = self.tmp_path / "still-missing-outside.md"
+
+        cfg = {
+            "defaults": {
+                "context": [
+                    str(user_ctx_file),
+                    str(task_dir / "assets"),
+                    str(task_dir / "assets" / "context.md"),
+                ],
+                "execution": {"common": ["USER_COMMON"]},
+            },
+            "presets": {
+                "demo": {
+                    "repo": str(self.fake_repo),
+                    "base_path": "docs/tasks",
+                    "context": [
+                        "AGENTS.md",
+                        "docs/tasks/20261204-assets-isolation/assets/nested/notes.md",
+                        "docs/tasks/20261204-assets-isolation/assets/../assets/context.md",
+                        "docs/tasks/20261204-assets-isolation/assets-extra/note.md",
+                    ],
+                    "execution": {"doc-review": ["DOC_REVIEW_POLICY"]},
+                }
+            },
+        }
+        self.config_path.parent.mkdir(parents=True, exist_ok=True)
+        self.config_path.write_text(
+            json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+
+        ref_args = [
+            "--references",
+            str(task_dir / "assets"),
+            str(task_dir / "assets" / "context.md"),
+            str(missing_asset_file),
+            str(task_dir / "docs" / ".." / "assets" / "nested" / "notes.md"),
+            str(task_dir / "assets-extra" / "note.md"),
+            str(task_dir / "docs" / "index.md"),
+            str(missing_outside_file),
+        ]
+
+        res_doc = run_script(
+            INSTRUCTION_SCRIPT,
+            [
+                "--role",
+                "doc-reviewer",
+                "--repo",
+                str(self.fake_repo),
+                "--task-dir",
+                str(task_dir),
+                *ref_args,
+            ],
+            self.config_path,
+        )
+        self.assertEqual(res_doc.returncode, 0, res_doc.stderr)
+        out = res_doc.stdout
+
+        assets_dir_resolved = (task_dir / "assets").resolve()
+        # task assets paths (existing, missing, nested, traversed) must never appear
+        for forbidden in [
+            f"`{assets_dir_resolved}`",
+            f"{assets_dir_resolved}/",
+            "context.md",
+            "nested/notes.md",
+            "nonexistent-context.md",
+        ]:
+            self.assertNotIn(forbidden, out)
+
+        # legitimate context, sibling assets-extra/, docs/index.md, and outside missing path stay intact
+        self.assertIn(str(user_ctx_file.resolve()), out)
+        self.assertIn(str((self.fake_repo / "AGENTS.md").resolve()), out)
+        self.assertIn(str((task_dir / "assets-extra" / "note.md").resolve()), out)
+        self.assertIn(str((task_dir / "docs" / "index.md").resolve()), out)
+        self.assertIn(str(missing_outside_file.resolve()), out)
+
+        # when all configured context entries are under assets/, context section is cleanly omitted
+        only_assets_cfg = {
+            "defaults": {"context": [str(task_dir / "assets" / "context.md")], "execution": {}},
+            "presets": {
+                "demo": {
+                    "repo": str(self.fake_repo),
+                    "base_path": "docs/tasks",
+                    "context": ["docs/tasks/20261204-assets-isolation/assets"],
+                    "execution": {},
+                }
+            },
+        }
+        only_assets_cfg_path = self.tmp_path / "mochi" / "only-assets.json"
+        only_assets_cfg_path.write_text(
+            json.dumps(only_assets_cfg, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        res_doc_only_assets = run_script(
+            INSTRUCTION_SCRIPT,
+            [
+                "--role",
+                "doc-reviewer",
+                "--repo",
+                str(self.fake_repo),
+                "--task-dir",
+                str(task_dir),
+                "--references",
+                str(missing_asset_file),
+            ],
+            only_assets_cfg_path,
+        )
+        self.assertEqual(res_doc_only_assets.returncode, 0, res_doc_only_assets.stderr)
+        self.assertNotIn("### 项目上下文", res_doc_only_assets.stdout)
+        self.assertNotIn("以下显式传入的资料路径当前不存在", res_doc_only_assets.stdout)
+        self.assertNotIn("nonexistent-context.md", res_doc_only_assets.stdout)
+
+        # non-doc-reviewer roles remain completely unaffected
+        for other_role in ["orchestrator", "worker", "reviewer", "validation"]:
+            res_other = run_script(
+                INSTRUCTION_SCRIPT,
+                [
+                    "--role",
+                    other_role,
+                    "--repo",
+                    str(self.fake_repo),
+                    "--task-dir",
+                    str(task_dir),
+                    *ref_args,
+                ],
+                self.config_path,
+            )
+            self.assertEqual(res_other.returncode, 0, res_other.stderr)
+            self.assertIn(str((task_dir / "assets" / "context.md").resolve()), res_other.stdout)
+            self.assertIn(str(missing_asset_file.resolve()), res_other.stdout)
+            self.assertIn(str((task_dir / "assets-extra" / "note.md").resolve()), res_other.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
