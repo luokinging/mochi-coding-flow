@@ -171,7 +171,7 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 
 | Reference | 用途 |
 |---|---|
-| `references/documentation.md` | 文档编写、意图沉淀及持续维护 |
+| `references/documentation.md` | 文档编写、PR 描述规范、意图沉淀及持续维护 |
 | `references/visualization.md` | ASCII、HTML 及其他认知辅助方式 |
 | `references/configuration.md` | 配置存储、初始化、管理及组合 |
 | `references/workspace.md` | 任务空间、资产管理及上下文恢复 |
