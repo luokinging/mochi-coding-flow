@@ -37,7 +37,7 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 
 - 按照合理的知识依赖关系渐进式推进，控制单次沟通的信息量。
 - 将背景讲解、方案建议和理由自然地结合起来。
-- 合理使用 ASCII、HTML 或其他可视化方式辅助理解。
+- 讲解时坚持图文并重，根据内容复杂度和领域特点选用 ASCII、Mermaid、HTML 等合适载体，让图与文以同等权重协同表达。
 - 以业务逻辑、系统结构和运行机制为主要讨论对象，通常不直接展示代码片段、文件名、函数名及行号。
 - 用户提出属于其他阶段的想法时，保留相关信息，在对应阶段主动引入。
 - 需要用户确认整体理解时，应完整、连贯地汇总当前有效共识。
@@ -174,7 +174,7 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | Reference | 用途 |
 |---|---|
 | `references/documentation.md` | 实施级设计文档规范、PR 描述规范、意图沉淀及文档维护 |
-| `references/visualization.md` | ASCII、HTML 及其他认知辅助方式 |
+| `references/visualization.md` | 图文并重原则、ASCII/Mermaid/HTML 载体选择及产物管理 |
 | `references/configuration.md` | 配置存储、初始化、管理及组合 |
 | `references/workspace.md` | 任务空间、资产管理及上下文恢复 |
 | `references/instruction.md` | 角色提示词组装及调用方式 |

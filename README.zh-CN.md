@@ -204,7 +204,7 @@ mochi-coding-flow/
 │   ├── validation.md          # 实际运行走查规范
 │   ├── qa.md                  # 引导式人工 QA 与最终交付规范
 │   ├── documentation.md       # 实施级设计文档、最终实施文档、PR 描述与维护规范
-│   ├── visualization.md       # 可视化辅助与原型产物管理规范
+│   ├── visualization.md       # 图文并重表达规范与可视化产物管理
 │   ├── configuration.md       # 自然语言用户配置（含 execution.doc-review）与项目 Preset 规范
 │   ├── workspace.md           # 任务空间与执行上下文恢复规范
 │   └── instruction.md         # 执行角色提示词组装规范

@@ -204,7 +204,7 @@ mochi-coding-flow/
 │   ├── validation.md          # Live runtime walkthrough standards
 │   ├── qa.md                  # Guided human QA and delivery
 │   ├── documentation.md       # Implementation-ready design docs, implementation.md, PR & maintenance rules
-│   ├── visualization.md       # Visual aids and prototype asset management
+│   ├── visualization.md       # Text-and-visual expression standards and asset management
 │   ├── configuration.md       # Natural-language user & project config spec (incl. execution.doc-review)
 │   ├── workspace.md           # Task workspace layout and context handoff spec
 │   └── instruction.md         # Role instruction assembly spec
