@@ -57,6 +57,7 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 - 讨论系统逻辑与技术设计。
 - 对当前任务的设计文档执行 Review-Fix。
 - 开始开发及任务编排。
+- 查看多 PR 交付进度，或告知某个 PR 已合入。
 - 修复问题或调整已有功能。
 - 开始或继续人工 QA。
 - 查看或修改用户配置及项目 Preset。
@@ -111,9 +112,9 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 Standard Flow 包含以下主要阶段：
 
 1. 需求与产品设计。
-2. 系统逻辑与技术设计（沉淀实施级设计文档，并在进入开发前按配置执行文档 Review-Fix）。
-3. 开发执行与质量保障。
-4. 人工 QA 与最终交付。
+2. 系统逻辑与技术设计（沉淀实施级设计文档，评估交付规模并在必要时拆分为多个 PR，在进入开发前按配置执行文档 Review-Fix）。
+3. 开发执行与质量保障（多 PR 时按批次推进）。
+4. 人工 QA 与最终交付（多 PR 时逐个 PR 验收）。
 
 按照各阶段的进入条件、协作要求和推进规则执行，并读取对应 Reference。
 
@@ -167,6 +168,7 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | `references/technical-design.md` | L1–L4 协作等级、技术设计、文档 Review-Fix 及认知补偿 |
 | `references/doc-reviewer.md` | 开发前独立文档审查规范 |
 | `references/orchestrator.md` | Task 与 Stage 划分、拓扑编排、Worker 调度、环境管理及代码集成 |
+| `references/multi-pr.md` | 大需求拆分为多个 PR：拆分标准、批次推进、对话 Agent 与执行编排、通信及进度 |
 | `references/worker.md` | 独立开发任务的实施与交付 |
 | `references/reviewer.md` | 独立代码审查 |
 | `references/review-walkthrough.md` | 面向用户的 PR 讲解评审 |

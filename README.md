@@ -199,6 +199,7 @@ mochi-coding-flow/
 │   ├── technical-design.md    # L1–L4 collaboration levels, cognitive compensation, and doc review-fix
 │   ├── doc-reviewer.md        # Pre-development independent document review guidelines (doc-reviewer)
 │   ├── orchestrator.md        # Stage/Task topology, worktrees, and integration
+│   ├── multi-pr.md            # Multi-PR delivery: split, batches, and progress
 │   ├── worker.md              # Independent task execution guidelines
 │   ├── reviewer.md            # Implementation-phase independent code review guidelines (reviewer)
 │   ├── review-walkthrough.md  # User-facing PR review walkthrough

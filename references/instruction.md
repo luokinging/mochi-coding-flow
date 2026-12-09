@@ -71,6 +71,8 @@ Lightweight Flow 在尚未创建任务目录时，可以省略 `--task-dir`，�
 
 Reference 正文不直接展开到提示词中。
 
+多 PR 交付中的 PR 执行编排同样使用 `orchestrator` 角色，由对话 Agent 在返回的提示词上追加 PR 范围、`multi-pr.md` 路径及通信目录，具体遵循 `multi-pr.md`。
+
 ### 3.2 执行配置
 
 根据角色选择相关执行配置：

@@ -199,6 +199,7 @@ mochi-coding-flow/
 │   ├── technical-design.md    # L1–L4 技术设计协作等级、认知补偿与文档 Review-Fix 规范
 │   ├── doc-reviewer.md        # 开发前独立文档审查规范（doc-reviewer）
 │   ├── orchestrator.md        # Stage/Task 拓扑编排、Worktree 与集成规范
+│   ├── multi-pr.md            # 多 PR 交付：拆分、批次推进与进度规范
 │   ├── worker.md              # 独立任务开发与交付规范
 │   ├── reviewer.md            # 开发阶段独立代码审查规范（reviewer）
 │   ├── review-walkthrough.md  # 面向用户的 PR 讲解评审规范
