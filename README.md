@@ -201,13 +201,17 @@ mochi-coding-flow/
 │   ├── orchestrator.md        # Stage/Task topology, worktrees, and integration
 │   ├── worker.md              # Independent task execution guidelines
 │   ├── reviewer.md            # Implementation-phase independent code review guidelines (reviewer)
+│   ├── review-walkthrough.md  # User-facing PR review walkthrough
 │   ├── validation.md          # Live runtime walkthrough standards
 │   ├── qa.md                  # Guided human QA and delivery
 │   ├── documentation.md       # Implementation-ready design docs, implementation.md, PR & maintenance rules
-│   ├── visualization.md       # Text-and-visual expression standards and asset management
+│   ├── visualization.md       # Division of labor between visuals and text, and asset management
+│   ├── explanation.md         # Explanation starting point, concept introduction, and topic progression
 │   ├── configuration.md       # Natural-language user & project config spec (incl. execution.doc-review)
 │   ├── workspace.md           # Task workspace layout and context handoff spec
 │   └── instruction.md         # Role instruction assembly spec
+├── examples/
+│   └── discussion/            # Annotated discussion examples and anti-patterns
 ├── scripts/
 │   ├── config.py              # Deterministic config & preset management
 │   ├── workspace.py           # Task workspace creation and listing

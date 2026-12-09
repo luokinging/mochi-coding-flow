@@ -22,7 +22,7 @@ Standard Flow 适用于新功能开发、复杂功能变更及代码重构。
 
 ## 3. 需求与产品设计
 
-读取并遵循 `requirement-design.md`、`documentation.md` 和 `visualization.md`。
+读取并遵循 `requirement-design.md`、`explanation.md`、`documentation.md` 和 `visualization.md`。
 
 按照以下顺序推进：
 
@@ -42,13 +42,13 @@ Standard Flow 适用于新功能开发、复杂功能变更及代码重构。
 
 ## 4. 系统逻辑与技术设计
 
-读取并遵循 `technical-design.md`、`documentation.md` 和 `visualization.md`；当 `execution.doc-review` 触发独立文档审查时，衔接 `instruction.md` 与 `doc-reviewer.md`。
+读取并遵循 `technical-design.md`、`explanation.md`、`documentation.md` 和 `visualization.md`；当 `execution.doc-review` 触发独立文档审查时，衔接 `instruction.md` 与 `doc-reviewer.md`。
 
 根据已经确定的需求、产品方案及项目现状，选择技术设计协作等级，组织完整的讨论大纲。
 
 按照大纲逐节推进，通过讲解、建议与理由帮助用户建立系统认知，并根据协作等级确定需要用户参与的决策范围。
 
-对于 AI 自主设计的内容，应主动提供必要的认知补偿，在讲解中坚持图文并重，帮助用户建立清晰的系统认知。
+对于 AI 自主设计的内容，应主动提供必要的认知补偿，并按照 `explanation.md` 讲解，帮助用户建立清晰的系统认知。
 
 完成全部讨论后，严格按照 `documentation.md` 中的**实施级技术设计文档规范**沉淀完整的技术设计文档及真实决策理由（不受 L1–L4 对话协作等级影响），并更新 `docs/index.md`；如果技术设计改变了此前的产品方案，应同步更新相关需求文档及设计稿。
 

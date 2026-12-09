@@ -201,13 +201,17 @@ mochi-coding-flow/
 │   ├── orchestrator.md        # Stage/Task 拓扑编排、Worktree 与集成规范
 │   ├── worker.md              # 独立任务开发与交付规范
 │   ├── reviewer.md            # 开发阶段独立代码审查规范（reviewer）
+│   ├── review-walkthrough.md  # 面向用户的 PR 讲解评审规范
 │   ├── validation.md          # 实际运行走查规范
 │   ├── qa.md                  # 引导式人工 QA 与最终交付规范
 │   ├── documentation.md       # 实施级设计文档、最终实施文档、PR 描述与维护规范
-│   ├── visualization.md       # 图文并重表达规范与可视化产物管理
+│   ├── visualization.md       # 图文分工表达规范与可视化产物管理
+│   ├── explanation.md         # 讲解起点、概念引入、表达落点与主题推进规范
 │   ├── configuration.md       # 自然语言用户配置（含 execution.doc-review）与项目 Preset 规范
 │   ├── workspace.md           # 任务空间与执行上下文恢复规范
 │   └── instruction.md         # 执行角色提示词组装规范
+├── examples/
+│   └── discussion/            # 设计讨论示例、反例及注解
 ├── scripts/
 │   ├── config.py              # 配置与项目 Preset 管理脚本
 │   ├── workspace.py           # 任务空间创建与查询脚本

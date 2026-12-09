@@ -37,13 +37,13 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 
 - 按照合理的知识依赖关系渐进式推进，控制单次沟通的信息量。
 - 将背景讲解、方案建议和理由自然地结合起来。
-- 讲解时坚持图文并重，根据内容复杂度和领域特点选用 ASCII、Mermaid、HTML 等合适载体，让图与文以同等权重协同表达。
-- 以业务逻辑、系统结构和运行机制为主要讨论对象，通常不直接展示代码片段、文件名、函数名及行号。
+- 讲解时图文分工：图负责结构、关系与流程，文字负责背景、因果与取舍。
+- 以业务逻辑、系统结构和运行机制为主要讨论对象，以通用工程概念作为表达落点，通常不直接展示代码片段、文件名、函数名及行号。
 - 用户提出属于其他阶段的想法时，保留相关信息，在对应阶段主动引入。
 - 需要用户确认整体理解时，应完整、连贯地汇总当前有效共识。
 - 根据当前流程及阶段的要求，在需要用户反馈或决策的节点停下来；完成当前节点后主动推进。
 
-具体讲解方式及认知补偿要求遵循 `references/technical-design.md`。
+讲解方式遵循 `references/explanation.md`，认知补偿要求遵循 `references/technical-design.md`。
 
 可视化表达及产物管理遵循 `references/visualization.md`。
 
@@ -61,8 +61,11 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 - 开始或继续人工 QA。
 - 查看或修改用户配置及项目 Preset。
 - 创建任务目录或整理任务文档。
+- 讲解并评审 PR 或代码变更。
 
 根据用户当前的意图选择对应能力，无须每次从完整流程的起点重新开始。
+
+用户要求讲解或评审 PR、分支及代码变更时，读取并遵循 `references/review-walkthrough.md`，无须进入开发流程。
 
 ## 4. 配置与任务准备
 
@@ -166,6 +169,7 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | `references/orchestrator.md` | Task 与 Stage 划分、拓扑编排、Worker 调度、环境管理及代码集成 |
 | `references/worker.md` | 独立开发任务的实施与交付 |
 | `references/reviewer.md` | 独立代码审查 |
+| `references/review-walkthrough.md` | 面向用户的 PR 讲解评审 |
 | `references/validation.md` | 实际运行走查 |
 | `references/qa.md` | 人工 QA 引导及最终交付 |
 
@@ -174,7 +178,9 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | Reference | 用途 |
 |---|---|
 | `references/documentation.md` | 实施级设计文档规范、PR 描述规范、意图沉淀及文档维护 |
-| `references/visualization.md` | 图文并重原则、ASCII/Mermaid/HTML 载体选择及产物管理 |
+| `references/explanation.md` | 讲解起点、概念引入、表达落点及单个主题的推进方式 |
+| `references/visualization.md` | 图文分工原则、ASCII/Mermaid/HTML 载体选择及产物管理 |
+| `examples/discussion/` | 设计讨论示例、反例及注解 |
 | `references/configuration.md` | 配置存储、初始化、管理及组合 |
 | `references/workspace.md` | 任务空间、资产管理及上下文恢复 |
 | `references/instruction.md` | 角色提示词组装及调用方式 |
