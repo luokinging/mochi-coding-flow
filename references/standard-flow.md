@@ -71,7 +71,7 @@ Standard Flow 适用于新功能开发、复杂功能变更及代码重构。
 
 ## 5. 开发执行与质量保障
 
-多 PR 交付时，当前主会话作为对话 Agent，按 `multi-pr.md` 分批启动各 PR 的执行编排、维护 PR 进度并逐个组织 QA；每个执行编排在自己的 PR 范围内完成本节与第 6 节中的开发及交付工作。以下描述以单个 PR 为范围。
+多 PR 交付时，当前主会话作为对话 Agent，按 `multi-pr.md` 分批启动各 PR 的执行编排、维护 PR 进度并逐个组织 QA；每个执行编排在自己的 PR 范围内完成本节与第 6 节中的开发及交付工作。以下描述以单个 PR 为范围；其中面向用户的讲解与汇报经对话 Agent 转达，共用文档与 `docs/index.md` 由对话 Agent 维护，遵循 `multi-pr.md` 第 4.1、4.2 节。
 
 读取 `instruction.md`，调用 `get_instruction` 获取 Orchestrator 指令，并遵循其中指引的 `orchestrator.md` 及相关执行配置。
 
