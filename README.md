@@ -74,36 +74,17 @@ Mochi Coding Flow adapts its ceremony to the weight of the task through two flow
 | **Feature** (new capabilities) | **Standard Flow** (Default: L2) | Full cycle: intent alignment → product prototype → L1–L4 technical design & pre-dev doc review-fix → orchestrated build & validation → guided human QA. |
 | **Refactoring** (structural changes) | **Standard Flow** (Default: L3) | Skips unnecessary UI prototypes; focuses deeply on existing behavior, target architecture, safe migration, and verification. |
 | **Bug Fix** | **Lightweight Flow** | If intent is clear, skips upfront ceremony—reproduces, diagnoses, fixes, verifies at runtime, and explains the root cause back to you. |
-| **Enhancement / Minor Change** | **Lightweight Flow** | Autonomous analysis, implementation, and checks. Only creates implementation-ready task docs if the change touches L3+ system design (with configured doc review-fix when designing before coding). |
+| **Enhancement / Minor Change** | **Lightweight Flow** | Autonomous analysis, implementation, and checks. Only creates implementation-ready task docs if the change significantly changes system design (with configured doc review-fix when designing before coding). |
 
 **When you don't need it:** For one-off throwaway scripts, quick throwaway experiments, or trivial edits you can inspect in ten seconds, a direct chat prompt is faster and completely fine.
 
 ---
 
-## Understanding Technical Design Levels (L1 – L4)
+## How engineers participate in design and review
 
-Not every feature deserves the same depth of technical discussion. You might want to co-design every concurrency edge case in a billing engine, yet gladly let the AI design the database schema for an internal settings page—as long as it explains the key pieces afterward.
+The [collaboration guide](references/collaboration.md) defines four levels of participation, from product behavior through domain architecture and system contracts to implementation details. Features default to L2 and refactoring to L3. You can explore any topic in depth.
 
-Mochi Coding Flow solves this with **four Technical Design Collaboration Levels (L1 to L4)**:
-
-```text
-   L4 (Deep)  ─────────▶  L3 (System)  ─────────▶  L2 (Domain, Default)  ─────────▶  L1 (Autonomous)
-   ─────────────────────────────────────────────────────────────────────────────────────────────────
-   Human Decision Scope:   Wide  ──────────────────────────────────────────────────────▶  Minimal
-   AI Autonomous Design:   Narrow  ────────────────────────────────────────────────────▶  Full
-   AI Cognitive Sync Duty: Shared  ────────────────────────────────────────────────────▶  Highest
-```
-
-Every level follows the same calm rhythm: the AI proposes an outline, then walks through it section by section, weaving together **explanation, recommendation, and rationale**. What changes across levels is **where decisions live** and **how much cognitive compensation the AI owes you**:
-
-| Level | Name | What You & AI Decide Together | What AI Designs Autonomously (with Cognitive Compensation) |
-|---|---|---|---|
-| **L4** | **Deep Design** | Everything in L3, plus tech stack trade-offs, concurrency, transactions, idempotency, error handling, and underlying framework mechanics. | Local implementation details only. |
-| **L3** | **System Design** | Everything in L2, plus database schemas, API contracts, state machines, frontend/backend data flow, async workflows, and deployment topology. | Low-level concurrency, framework internals, and local implementation mechanics. |
-| **L2** | **Domain Design** *(Default)* | Product behavior, business rules, domain entities and relationships, module boundaries, business lifecycle, and overall implementation approach. | Schemas, API contracts, technical state machines, async scheduling, and lower-level mechanisms—**proactively explaining the parts that matter for your mental model**. |
-| **L1** | **Autonomous Design** | Only product behavior and business rules (already settled in Phase 1). | All technical design decisions—**with the strongest obligation to walk you through how the system works** so nothing becomes a black box. |
-
-**Levels are fluid, not locked.** You can run a feature at **L2** overall, temporarily zoom into **L4** for one tricky payment state machine, and drop back to **L2** for the rest.
+The agent proposes an overall design and explains the trade-offs that matter. It fills gaps in your understanding where they affect how you predict behavior or assess risk. Once the direction is clear, it works through remaining cases and completes the design independently. It pauses for substantive decisions and required approvals. See the [worked example](examples/discussion/5.collaboration.md).
 
 ### Decoupling Collaboration Depth from Design Doc Granularity
 
@@ -196,7 +177,8 @@ mochi-coding-flow/
 │   ├── standard-flow.md       # End-to-end workflow for features and refactors
 │   ├── lightweight-flow.md    # Streamlined flow for bug fixes and small enhancements
 │   ├── requirement-design.md  # Intent alignment, interaction design, and prototypes
-│   ├── technical-design.md    # L1–L4 collaboration levels, cognitive compensation, and doc review-fix
+│   ├── technical-design.md    # Overall design, detailed design and document review
+│   ├── collaboration.md       # Participation, knowledge sharing and discussion scope
 │   ├── doc-reviewer.md        # Pre-development independent document review guidelines (doc-reviewer)
 │   ├── orchestrator.md        # Stage/Task topology, worktrees, and integration
 │   ├── multi-pr.md            # Multi-PR delivery: split, batches, and progress

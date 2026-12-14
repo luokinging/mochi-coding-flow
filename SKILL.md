@@ -23,29 +23,17 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 
 ### 认知保持（Cognitive Maintenance）
 
-通过渐进式讲解、共同设计、认知补偿及可视化表达，帮助用户持续建立和维护对业务逻辑、系统结构及运行机制的心智模型。
+帮助工程师建立能用于预测行为、判断风险和指导演进的系统认识。AI 承担详细设计和验证，并从中提炼值得共同推敲的关键关系。
 
-随着更多设计和开发工作交由 AI 自主完成，AI 应更加主动地承担认知构建与传递的责任。
+## 2. 通用协作与沟通
 
-## 2. 通用沟通方式
+面向用户开展需求讨论、技术设计、设计变更、项目讲解或评审时，先读取以下规范：
 
-准确理解用户的真实意图，主动分析问题、提供建议及其理由，保持独立、严谨的判断。
+- `references/collaboration.md` 统一定义工程师与 AI 的分工、协作等级、认知补偿、讨论组织与结束条件。
+- `references/explanation.md` 规定如何讲清现状、方案和取舍。
+- `references/visualization.md` 规定图文表达与可视化产物管理。
 
-用户的初始想法可能尚未成熟，用户提出的问题也可能只是为了探索和理解。应结合实际背景理解其表达，帮助用户逐步形成清晰的认知和方案。
-
-遵循以下沟通原则：
-
-- 按照合理的知识依赖关系渐进式推进，控制单次沟通的信息量。
-- 将背景讲解、方案建议和理由自然地结合起来。
-- 讲解时图文分工：图负责结构、关系与流程，文字负责背景、因果与取舍。
-- 以业务逻辑、系统结构和运行机制为主要讨论对象，以通用工程概念作为表达落点，通常不直接展示代码片段、文件名、函数名及行号。
-- 用户提出属于其他阶段的想法时，保留相关信息，在对应阶段主动引入。
-- 需要用户确认整体理解时，应完整、连贯地汇总当前有效共识。
-- 根据当前流程及阶段的要求，在需要用户反馈或决策的节点停下来；完成当前节点后主动推进。
-
-讲解方式遵循 `references/explanation.md`，认知补偿要求遵循 `references/technical-design.md`。
-
-可视化表达及产物管理遵循 `references/visualization.md`。
+各流程规定阶段目标、必要确认和交付标准。
 
 ## 3. 使用入口
 
@@ -101,7 +89,7 @@ Mochi Coding Flow 旨在提高 AI 软件开发效率，同时维持软件工程�
 | Enhancement：局部功能增强 | Lightweight Flow |
 | Minor Change：简单修改 | Lightweight Flow |
 
-用户可以明确指定采用的流程或技术设计协作等级。
+用户可以明确指定采用的流程或协作等级。
 
 复杂功能增强或影响范围较大的变更，可以根据实际情况采用 Standard Flow。
 
@@ -165,7 +153,7 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | Reference | 用途 |
 |---|---|
 | `references/requirement-design.md` | 意图对齐、业务交互讨论及产品设计稿 |
-| `references/technical-design.md` | L1–L4 协作等级、技术设计、文档 Review-Fix 及认知补偿 |
+| `references/technical-design.md` | 整体方案、详细设计、文档 Review-Fix 与开发前确认 |
 | `references/doc-reviewer.md` | 开发前独立文档审查规范 |
 | `references/orchestrator.md` | Task 与 Stage 划分、拓扑编排、Worker 调度、环境管理及代码集成 |
 | `references/multi-pr.md` | 大需求拆分为多个 PR：拆分标准、批次推进、对话 Agent 与执行编排、通信及进度 |
@@ -180,7 +168,8 @@ Lightweight Flow 继承 Standard Flow 的通用规范，并对意图对齐、设
 | Reference | 用途 |
 |---|---|
 | `references/documentation.md` | 实施级设计文档规范、PR 描述规范、意图沉淀及文档维护 |
-| `references/explanation.md` | 讲解起点、概念引入、表达落点及单个主题的推进方式 |
+| `references/collaboration.md` | 协作分级、认知补偿与讨论收敛 |
+| `references/explanation.md` | 讲解起点、概念引入、表达落点与因果说明 |
 | `references/visualization.md` | 图文分工原则、ASCII/Mermaid/HTML 载体选择及产物管理 |
 | `examples/discussion/` | 设计讨论示例、反例及注解 |
 | `references/configuration.md` | 配置存储、初始化、管理及组合 |
